@@ -369,8 +369,14 @@ my_dict_times_two = {k: v * 2 for k, v in my_dict.items()}
 
 
 ## Homework
-This week I phoned-it-in and asked ChatGPT to write some suggestions. 
-They're good - you can check out the suggestions here: [workshop_2_HomeworkChatGPT.md](workshop_2_HomeworkChatGPT.md)
+For the homework this week, we're going to play a game of where's wally.
+You can find the homework in the folder called "Where's wally" in the workshop 2 folder here [./Homework 2/Where's wally/](./Homework%202/Where%27s%20wally/).
+
+You can download the whole folder as a zip file on GitHub.
+
+
+<img src="./Figures/Where&apos;s_wally.png" alt="Where's Wally" width="500"/>
+
 
 
 # Things to ask the AI
