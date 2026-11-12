@@ -38,7 +38,7 @@ with open(folder / "level_1.json", encoding="utf-8") as file:
 # ==========================================
 
 with open(folder / "level_2.json", encoding="utf-8") as file:
-    data = json.load(file)
+    data2 = json.load(file)
 
 # This dataset is more complicated!
 # It contains countries, cities, locations
