@@ -215,32 +215,134 @@ This will concatenate `df1` and `df2` along the rows (axis=0). If you want to co
 |-------------|------------------------------------------|
 
 
-## Custom Dataframe manipulations
+## Custom DataFrame manipulations
 
-### using df.apply()
+### Using df.apply()
 
-The apply function allows you to apply a function to a dataframe. This is useful if you want to apply a function to each row or column of a dataframe.
+The `apply()` method allows you to apply a custom function to each row or column of a DataFrame. This is particularly useful when you want to perform more complex calculations on your data.
+
+Consider a DataFrame containing electrical measurements:
 
 ```python
 import pandas as pd
 import numpy as np
 
-# generate a random dataframe
-df = pd.DataFrame(np.random.randint(0,100,size=(100, 4)), columns=list('ABCD'))
-
-def add_one(x):
-    return x + 1
-    
-result = df.apply(add_one)
+df = pd.DataFrame({
+    'Voltage': [1, 2, 3, 4],
+    'Current': [0.01, 0.02, 0.03, 0.04]
+})
 ```
-In the above example, we have created a function that adds one to a number. We then use a list comprehension to apply this function to each value in the column 'A'.
 
-### applying to one column
+We can define a function to calculate resistance using Ohm's law:
+
 ```python
-df['A'] = df['A'].apply(add_one)
+def resistance(row):
+    return row['Voltage'] / row['Current']
 ```
 
-| objective 4 | Apply a function to a dataframe |
+We can then apply this function to each row of the DataFrame and store the result in a new column.
+
+```python
+df['Resistance'] = df.apply(resistance, axis=1)
+```
+
+The resulting DataFrame will look like this:
+
+| Index | Voltage | Current | Resistance |
+|-------|---------|---------|------------|
+| 0     | 1       | 0.01    | 100        |
+| 1     | 2       | 0.02    | 100        |
+| 2     | 3       | 0.03    | 100        |
+| 3     | 4       | 0.04    | 100        |
+
+In the above example, Pandas passes each row into our function as a Series. The returned values are collected into a new Series, which we assign to the 'Resistance' column.
+
+### Understanding the axis argument
+
+The `axis` argument determines whether the function is applied to each row or each column.
+
+| Argument | Behaviour |
+|----------|-----------|
+| `axis=0` | Apply the function to each column (default) |
+| `axis=1` | Apply the function to each row |
+
+For example, to calculate the maximum value in each column:
+
+```python
+def maximum(column):
+    return column.max()
+
+result = df.apply(maximum, axis=0)
+```
+
+This returns a Series containing the maximum value of each column.
+
+### Applying a function to one column
+
+We can also apply a function to an individual column. As an individual column is a Series, the function receives each individual value rather than an entire row or column.
+
+For example, we may want to convert our current measurements from amperes to milliamperes.
+
+```python
+def to_milliamps(x):
+    return x * 1000
+
+df['Current_mA'] = df['Current'].apply(to_milliamps)
+```
+
+### Using lambda functions
+
+For simple operations, we can define a function directly inside the `apply()` method using a lambda function. (This is an inline fuction (advanced))
+
+```python
+df['Current_mA'] = df['Current'].apply(lambda x: x * 1000)
+```
+
+This achieves the same result without having to define a separate function.
+
+We can also use lambda functions when applying a function to an entire DataFrame.
+
+```python
+df['Resistance'] = df.apply(
+    lambda row: row['Voltage'] / row['Current'],
+    axis=1
+)
+```
+
+### When should we use apply()?
+
+Pandas allows us to perform mathematical operations directly on columns. This is known as **vectorisation**.
+
+For example, our resistance calculation could be written as:
+
+```python
+df['Resistance'] = df['Voltage'] / df['Current']
+```
+
+This is generally faster and simpler than using `apply()`.
+
+However, `apply()` is useful when we have more complex functions, particularly those containing conditional statements or multiple calculation steps.
+
+For example, we may want to classify our measurements based on their resistance.
+
+```python
+def classify_resistance(row):
+    if row['Resistance'] > 150:
+        return 'High'
+    elif row['Resistance'] > 50:
+        return 'Medium'
+    else:
+        return 'Low'
+
+df['Classification'] = df.apply(classify_resistance, axis=1)
+```
+
+We now have a new column containing a classification for each of our measurements.
+
+Documentation for the `apply()` method can be found here:
+https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.apply.html
+
+| objective 4 | Write a custom function and apply it to your DataFrame. Try applying it to individual columns and entire rows. Consider whether the same operation could be performed using vectorisation. |
 |-------------|---------------------------------|
 
 
